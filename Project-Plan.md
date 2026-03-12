@@ -23,7 +23,7 @@ NanoClaw currently uses container isolation for security but lacks automated vul
 
 ### 2. Centralized Monitoring and Anomaly Detection
 
-NanoClaw currently uses Pino for structured logging but lacks metrics aggregation, visualization, and anomaly detection. The work involves deploying a full observability stack:
+NanoClaw currently relies on structured JSON logging in its Node.js orchestrator (for example, via loggers like Pino), but it does not yet expose a full observability pipeline with metrics aggregation, dashboards, or automated anomaly detection. The work involves deploying a full observability stack:
 
 - **Prometheus** for metrics collection and alerting rules.
 - **Grafana** for dashboard visualization.
@@ -51,6 +51,29 @@ NanoClaw currently runs as a single monolithic Node.js process with all componen
 - **Orchestrator Service** — routes messages to Claude Code agents and manages container lifecycles
 - **Scheduler Service** — handles scheduled/queued task execution
 
+## Deployment Platform
+
+### Platform: DigitalOcean
+
+DigitalOcean provides a Linux VPS (Droplet) with full root access, satisfying all
+deployment requirements:
+
+- **Log and Metrics Collection**: Prometheus scrapes the `/metrics` endpoint exposed
+  by NanoClaw services. Pino ships structured logs to Loki. Grafana is deployed as a
+  sidecar container in the same Docker Compose stack, with data persisted on the
+  Droplet volume.
+
+- **Docker Compose Deployment**: All four decomposed services (API Gateway, WhatsApp
+  Gateway, Orchestrator, Scheduler) and the full observability stack (Prometheus,
+  Grafana, Loki) are deployed and managed via a single `docker-compose.yml` on
+  the Droplet.
+
+- **Gateway**: **Traefik** is used as the ingress gateway, deployed as a container
+  within the Docker Compose stack and configured via Docker labels. Traefik handles:
+  - TLS termination via Let's Encrypt
+  - Routing external HTTPS traffic to the correct internal service
+  - Exposing its own Prometheus metrics endpoint for gateway-level observability
+
 ## Timeline
 
 |   Week    | Major Work and Features |
@@ -69,7 +92,7 @@ NanoClaw currently runs as a single monolithic Node.js process with all componen
 |     5     | Decompose API Gateway and WhatsApp Gateway into separate services. |
 |           | Define inter-service communication contracts. |
 |     6     | Decompose Orchestrator Service and Scheduler Service. |
-|           | End-to-end integration testing across all four services. |
+|           | Deploy all four services to the Droplet and verify end-to-end routing via Traefik. |
 |           | Bug hunt, document revisions, and final demo preparation. |
 
 ## Iteration Plan
@@ -89,7 +112,7 @@ NanoClaw currently runs as a single monolithic Node.js process with all componen
 | | |
 |---|---|
 | **Goal** | Complete Trivy supply chain coverage by generating a Software Bill of Materials (SBOM) and begin laying the foundation for the observability stack. |
-| **Major Work** | - Configure Trivy to generate an SBOM (CycloneDX or SPDX format) and upload it as a GitHub Actions artifact. <br> - Write documentation for the vulnerability scanning workflow in the wiki. <br> - Add Prometheus client library to the NanoClaw core process. <br> - Expose a `/metrics` HTTP endpoint with initial counters (message count, active containers). |
+| **Major Work** | - Configure Trivy to generate an SBOM and upload it as a GitHub Actions artifact. <br> - Write documentation for the vulnerability scanning workflow in the wiki. <br> - Add Prometheus client library to the NanoClaw core process. <br> - Expose a `/metrics` HTTP endpoint with initial counters (message count, active containers). |
 | **Milestone** | Every CI run produces a downloadable SBOM artifact, and the running NanoClaw process exposes a `/metrics` endpoint that Prometheus can scrape. |
 
 ---
@@ -129,5 +152,5 @@ NanoClaw currently runs as a single monolithic Node.js process with all componen
 | | |
 |---|---|
 | **Goal** | Complete service decomposition by extracting the Orchestrator and Scheduler services, verify the full system end-to-end, and finalize all project deliverables. |
-| **Major Work** | - Extract and containerize the **Orchestrator Service** (agent routing, container lifecycle management). <br> - Extract and containerize the **Scheduler Service** (queued and scheduled task execution). <br> - Update `docker-compose.yml` to orchestrate all four services together. <br> - Perform full end-to-end integration testing across all four services. <br> - Bug hunt and fix critical issues found during testing. <br> - Revise all project documents and wiki. <br> - Prepare final demo. |
+| **Major Work** | - Extract and containerize the **Orchestrator Service** (agent routing, container lifecycle management). <br> - Extract and containerize the **Scheduler Service** (queued and scheduled task execution). <br> - Update `docker-compose.yml` to orchestrate all four services together on the Droplet. <br> - Verify end-to-end message routing through Traefik across all four decomposed services. <br> - Bug hunt and fix critical issues found during testing. <br> - Revise all project documents and wiki. <br> - Prepare final demo. |
 | **Milestone** | All four services run independently in Docker, a WhatsApp message is routed end-to-end through the fully decomposed architecture, and the final demo is ready. |
