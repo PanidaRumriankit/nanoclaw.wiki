@@ -6,3 +6,4 @@ Project documents and technical documents are stored in the project wiki on GitH
 
 ### Project documents include
 - [[Project Plan]]
+- [[GitHub Guideline]]
