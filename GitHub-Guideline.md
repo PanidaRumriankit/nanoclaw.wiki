@@ -57,10 +57,10 @@ Implicit explanation of what this PR does
 
 **Template (`.github/pull_request_template.md`):**
 ```markdown
-**Title:**  
+## Title: 
 Feat/Trivy-integration
 
-**Description:**
+## Description:
 - Add Trivy scanning step to GitHub Actions workflow for container images.
 - Configure fail-on-critical and fail-on-high severity thresholds to block unsafe merges.
 - Add Trivy filesystem scan targeting package.json / package-lock.json for dependency CVEs and targeting apt-get for OS vulnerabilities.
