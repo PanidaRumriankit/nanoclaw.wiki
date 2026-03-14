@@ -47,7 +47,7 @@
 ## 3. Pull Requests
 
 **Title:**  
-`<type>/<short-kebab-description>`
+`<type>/<short-description>`
 
 **Description:**
 Implicit explanation of what this PR does
